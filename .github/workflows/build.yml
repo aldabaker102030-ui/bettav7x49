@@ -1,0 +1,43 @@
+name: Build APK
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install Unzip
+        run: sudo apt-get install -y unzip
+
+      - name: Extract Project Files
+        run: |
+          unzip bettav7x49.zip -d project_files
+          mv project_files/* . || true
+          rm -rf project_files bettav7x49.zip
+
+      - name: Setup Expo
+        uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Android APK
+        run: eas build --platform android --profile preview --local --output ./v-studio.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoxelStudio-APK
+          path: ./v-studio.apk
+          
