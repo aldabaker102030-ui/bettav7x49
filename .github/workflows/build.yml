@@ -19,9 +19,13 @@ jobs:
 
       - name: Extract Project Files
         run: |
-          unzip bettav7x49.zip -d project_files
-          mv project_files/* . || true
-          rm -rf project_files bettav7x49.zip
+          unzip bettav7x49.zip -d temp_extract
+          if [ -d "temp_extract/bettav7x49" ]; then
+            mv temp_extract/bettav7x49/* .
+          else
+            mv temp_extract/* .
+          fi
+          rm -rf temp_extract bettav7x49.zip
 
       - name: Setup Expo
         uses: expo/expo-github-action@v8
